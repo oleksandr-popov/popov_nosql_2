@@ -57,11 +57,18 @@ check_status "Встановлення залежностей"
 
 # 0.1 Підготовка датасету
 print_header "0.1 Підготовка датасету (ArXiv)"
-if command -v kaggle >/dev/null 2>&1 || python -m kaggle --version >/dev/null 2>&1; then
-    bash download_arxiv.sh
-else
-    echo -e "${YELLOW}[ПОПЕРЕДЖЕННЯ] Kaggle CLI не знайдено. Пропускаємо автоматичне завантаження.${NC}"
+if ! (command -v kaggle >/dev/null 2>&1 || uv run kaggle --version >/dev/null 2>&1); then
+    echo -e "${YELLOW}Kaggle CLI не знайдено. Спроба встановлення...${NC}"
+    if uv pip install kaggle; then
+        echo -e "${GREEN}Kaggle CLI успішно встановлено.${NC}"
+    else
+        echo -e "${RED}[ПОМИЛКА] Не вдалося встановити Kaggle CLI. Зупинка виконання.${NC}"
+        exit 1
+    fi
 fi
+
+# Запуск завантаження (використовуємо uv run для доступу до встановленого CLI)
+uv run bash download_arxiv.sh
 
 # 1. Підготовка даних
 print_header "1. Підготовка даних (scripts/01_prepare_data.py)"
