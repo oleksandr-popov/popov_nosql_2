@@ -1,4 +1,7 @@
 data/
 embeddings/
 .env
-venv/
+.venv/
+__pycache__/
+nosql1.gif
+nosql2.tape

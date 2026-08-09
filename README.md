@@ -147,3 +147,30 @@ BM25 виграв на запитах з точними іменами та сп
  "BERT fine-tuning" | Стаття з BERT у назві | Стаття про Transformer models | Стаття про BERT (висока впевненість)
  "Yann LeCun" | Праця самого LeCun | Загальні CNN архітектури | Праця LeCun (через точний збіг)
  "Human emotions" | Може бути порожньо | Роботи про Sentiment Analysis | Релевантні праці з аналізу почуттів
+
+
+ ## Знімки екрану результатів виконання скриптів
+
+ Scripts 1-3
+
+ ![Scripts 1-3](screens/script1-3.png)
+
+ Script 4
+ 
+ ![Script 4](screens/script4.png)
+ 
+ Script 5
+ 
+ ![Script 5](screens/script5.png)
+ 
+ Script 6
+ 
+ ![Script 6](screens/script6.png)
+
+ Порівняння результатів пошуку (Top-3)
+
+ | Запит | Метод: BM25 (Лексичний) | Метод: VECTOR (Семантичний) | Гібридний RRF (Top-3) |
+ | :--- | :--- | :--- | :--- |
+ | **BERT fine-tuning** | 1. NMSSM Solution... (Physics)<br>2. Fine-Tuning in Brane... (Physics)<br>3. Conformal dynamics... (Physics) | 1. Misere quotients... (Math)<br>2. Misere quotients... [P] (Math)<br>3. Phase Transitions... (Optimization) | 1. NMSSM Solution... [Score: 0.0164] (Physics)<br>2. Misere quotients... [Score: 0.0164] (Math)<br>3. Fine-Tuning in Brane... [Score: 0.0161] (Physics) |
+ | **Yann LeCun convolutional networks** | 1. Punctured Space-Time Codes (Comms)<br>2. Trellis-Coded Quantization (DSP)<br>3. Response of networks... (Networks) | 1. Multilayer Perceptron... (Neural Nets)<br>2. Multilayer Perceptron... [P] (Neural Nets)<br>3. Netsukuku topology... [P] (Networks) | 1. Punctured Space-Time Codes [Score: 0.0164] (Comms)<br>2. Multilayer Perceptron... [Score: 0.0164] (Neural Nets)<br>3. Trellis-Coded Quantization [Score: 0.0161] (DSP) |
+ | **making computers understand human emotions from text** | 1. Chinese Text Entry (NLP)<br>2. Text Input Method (HCI)<br>3. Origin of Genetic Lang. (Bio) | 1. Opinion Dynamics... [P] (Sociophysics)<br>2. Opinion Dynamics... (Sociophysics)<br>3. Text Input Method (HCI) | 1. Text Input Method [Score: 0.0320] (HCI/NLP)<br>2. Chinese Text Entry [Score: 0.0164] (NLP)<br>3. Opinion Dynamics... [P] [Score: 0.0164] (Sociophysics) |
