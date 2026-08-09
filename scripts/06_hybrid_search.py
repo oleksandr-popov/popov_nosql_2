@@ -36,12 +36,12 @@ def search_bm25(query, k=TOP_K):
     tokenized_query = query.lower().split()
     scores = bm25.get_scores(tokenized_query)
     top_indices = np.argsort(scores)[::-1][:k]
-    return [{"id": f"paper_{i}", "score": scores[i], "rank": r+1} for r, i in enumerate(top_indices)]
+    return [{"id": str(df.iloc[i]["id"]), "score": scores[i], "rank": r+1} for r, i in enumerate(top_indices)]
 
 def search_vector(query, k=TOP_K):
     v = model.encode(query, normalize_embeddings=True).tolist()
-    res = index.query(vector=v, top_k=k, include_metadata=False)
-    return [{"id": m['id'], "score": m['score'], "rank": r+1} for r, m in enumerate(res['matches'])]
+    res = index.query(vector=v, top_k=k, include_metadata=True)
+    return [{"id": m['id'], "score": m['score'], "rank": r+1, "metadata": m.get('metadata', {})} for r, m in enumerate(res['matches'])]
 
 def hybrid_rrf(bm25_results, vector_results, k=RRF_K, top_n=5):
     rrf_scores = {}
@@ -62,23 +62,41 @@ def display_hybrid_results(query, bm25_res, vec_res, hybrid_res):
     print(f"\n{'='*80}\nЗАПИТ: {query}\n{'='*80}")
     
     # Створюємо мапу для швидкого доступу до даних за ID
-    id_to_idx = {f"paper_{i}": i for i in range(len(df))}
+    id_to_idx = {str(row["id"]): i for i, row in df.iterrows()}
     
     print("\n[ТОП-3 BM25]")
-    for i in range(3):
-        idx = id_to_idx[bm25_res[i]['id']]
-        print(f"  {i+1}. {df.iloc[idx]['title'][:60]}...")
+    for i in range(min(3, len(bm25_res))):
+        doc_id = bm25_res[i]['id']
+        idx = id_to_idx.get(doc_id)
+        if idx is not None:
+            print(f"  {i+1}. {df.iloc[idx]['title'][:60]}...")
+        else:
+            print(f"  {i+1}. [ID NOT FOUND: {doc_id}]")
 
     print("\n[ТОП-3 VECTOR]")
-    for i in range(3):
-        idx = id_to_idx[vec_res[i]['id']]
-        print(f"  {i+1}. {df.iloc[idx]['title'][:60]}...")
+    for i in range(min(3, len(vec_res))):
+        doc_id = vec_res[i]['id']
+        idx = id_to_idx.get(doc_id)
+        if idx is not None:
+            print(f"  {i+1}. {df.iloc[idx]['title'][:60]}...")
+        else:
+            # Спробуємо взяти з метаданих Pinecone, якщо вони є
+            title = vec_res[i].get('metadata', {}).get('title', 'No Title')
+            print(f"  {i+1}. {title[:60]}... [FROM PINECONE]")
 
     print("\n[ГІБРИДНИЙ ТОП-5 (RRF)]")
     for i, res in enumerate(hybrid_res):
-        idx = id_to_idx[res['id']]
-        row = df.iloc[idx]
-        print(f"  {i+1}. Score: {res['rrf_score']:.4f} | {row['title']} ({row['year']})")
+        doc_id = res['id']
+        idx = id_to_idx.get(doc_id)
+        if idx is not None:
+            row = df.iloc[idx]
+            print(f"  {i+1}. Score: {res['rrf_score']:.4f} | {row['title']} ({row['year']})")
+        else:
+            # Шукаємо в vec_res метадані для цього ID
+            v_meta = next((item.get('metadata', {}) for item in vec_res if item['id'] == doc_id), {})
+            title = v_meta.get('title', f"ID {doc_id}")
+            year = v_meta.get('year', '????')
+            print(f"  {i+1}. Score: {res['rrf_score']:.4f} | {title} ({year}) [FROM PINECONE]")
 
 # 3. Демонстрація
 queries = [

@@ -77,7 +77,7 @@ for i in tqdm(range(0, len(df), BATCH_SIZE), desc="Upserting to Pinecone"):
         }
         
         upsert_data.append({
-            "id": f"paper_{idx}",
+            "id": str(row["id"]),
             "values": embeddings[idx].tolist(), # Pinecone очікує список (list), а не numpy array
             "metadata": metadata
         })
